@@ -1,0 +1,7 @@
+{
+  "remoteAccepted": true,
+  "password": "<redacted: OpenCode writes the real local-service password to service.json>",
+  "remote": {
+    "route": "<route-id>"
+  }
+}

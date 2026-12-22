@@ -1,0 +1,39 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "oh-my-opencode-slim@3.0.8",
+    "opencode-parser",
+    "github:vercel/vercel-plugin"
+  ],
+  // The todowrite tool is opt-in in V2; the todo-progress TUI plugin in
+  // ~/.config/opencode/plugins/todo-progress reads its parts to draw the bar.
+  "experimental": {
+    "todo": true
+  },
+  "mcp": {
+    "mcp-cut": {
+      "type": "remote",
+      "url": "http://127.0.0.1:5656/mcp",
+      "enabled": true
+    },
+    "mcp-video": {
+      // installed once with: uv tool install mcp-video --with "cryptography<49"  (update: uv tool upgrade mcp-video)
+      // uvx re-resolved the package from PyPI on every start and timed out (30 s) on slow starts
+      "type": "local",
+      "command": ["/Users/tarakesh/.local/bin/mcp-video"],
+      "enabled": true,
+      "timeout": 120000
+    },
+    "ffmpeg": {
+      "type": "local",
+      "command": ["npx", "-y", "mcp-ffmpeg"],
+      "enabled": true
+    },
+    "servers": {
+      "hf-image": {
+        "type": "remote",
+        "url": "https://huggingface.co/mcp"
+      }
+    }
+  }
+}

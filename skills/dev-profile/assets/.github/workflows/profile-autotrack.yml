@@ -1,0 +1,54 @@
+name: Profile projects
+
+# Keeps the profile current without hand edits: the project list is rebuilt from repo
+# descriptions, and the banner + diagram are redrawn from assets/profile.json. Only repos with a
+# real description are published; the rest are reported in the job log with the fix.
+# Copy to the profile repo as .github/workflows/profile-autotrack.yml with
+# scripts/profile_autotrack.py, scripts/profile_assets.py and assets/profile.json.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC — weekly is enough, a 6-hourly run only adds commits
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-readme
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Redraw the banner and diagram
+        run: python3 scripts/profile_assets.py --config assets/profile.json --out assets
+
+      - name: Rewrite the project list
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/profile_autotrack.py
+          --user "${{ github.repository_owner }}"
+          --readme README.md
+          --config assets/profile.json
+
+      - name: Commit if anything moved
+        run: |
+          if [[ -z $(git status --porcelain README.md assets) ]]; then
+            echo "README and assets already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets
+          git commit -m "docs: refresh project list and banner [skip ci]"
+          git push

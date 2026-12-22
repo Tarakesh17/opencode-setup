@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${0}")" && pwd)"
+KICAD_CLI="$(${SCRIPT_DIR}/kicad-cli-path)"
+VERSION_OUTPUT="$(${KICAD_CLI} --version 2>&1 || true)"
+
+printf 'kicad_cli=%s\n' "${KICAD_CLI}"
+printf 'version=%s\n' "${VERSION_OUTPUT}"
+
+if [[ "${VERSION_OUTPUT}" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+  MAJOR="${BASH_REMATCH[1]}"
+  MINOR="${BASH_REMATCH[2]}"
+  PATCH="${BASH_REMATCH[3]}"
+  printf 'major=%s\nminor=%s\npatch=%s\n' "${MAJOR}" "${MINOR}" "${PATCH}"
+  if [[ "${MAJOR}" -ge 11 ]]; then
+    printf 'headless_api_server=likely\n'
+  else
+    printf 'headless_api_server=unlikely\n'
+  fi
+else
+  printf 'headless_api_server=unknown\n'
+fi

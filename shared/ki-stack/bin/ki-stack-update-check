@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="${KI_STACK_DIR:-$(cd "$(dirname "${0}")/../../.." && pwd)}"
+STATE_DIR="${KI_STACK_STATE_DIR:-$HOME/.ki-stack}"
+CACHE_FILE="${STATE_DIR}/last-update-check"
+VERSION_FILE="${ROOT_DIR}/VERSION"
+REMOTE_URL="${KI_STACK_REMOTE_URL:-https://raw.githubusercontent.com/Milind220/Ki-Stack/main/VERSION}"
+
+if [[ "${1:-}" == "--force" ]]; then
+  rm -f "${CACHE_FILE}"
+fi
+
+LOCAL=""
+if [[ -f "${VERSION_FILE}" ]]; then
+  LOCAL="$(tr -d '[:space:]' < "${VERSION_FILE}")"
+fi
+
+if [[ -z "${LOCAL}" ]]; then
+  exit 0
+fi
+
+mkdir -p "${STATE_DIR}"
+
+if [[ -f "${CACHE_FILE}" ]]; then
+  CACHED="$(cat "${CACHE_FILE}" 2>/dev/null || true)"
+  case "${CACHED}" in
+    UP_TO_DATE*) CACHE_TTL=60 ;;
+    UPGRADE_AVAILABLE*) CACHE_TTL=720 ;;
+    *) CACHE_TTL=0 ;;
+  esac
+
+  STALE="$(find "${CACHE_FILE}" -mmin +${CACHE_TTL} 2>/dev/null || true)"
+  if [[ -z "${STALE}" && "${CACHE_TTL}" -gt 0 ]]; then
+    case "${CACHED}" in
+      UP_TO_DATE*)
+        CACHED_VER="$(printf '%s\n' "${CACHED}" | awk '{print $2}')"
+        if [[ "${CACHED_VER}" == "${LOCAL}" ]]; then
+          exit 0
+        fi
+        ;;
+      UPGRADE_AVAILABLE*)
+        CACHED_OLD="$(printf '%s\n' "${CACHED}" | awk '{print $2}')"
+        if [[ "${CACHED_OLD}" == "${LOCAL}" ]]; then
+          printf '%s\n' "${CACHED}"
+          exit 0
+        fi
+        ;;
+    esac
+  fi
+fi
+
+REMOTE="$(curl -sf --max-time 5 "${REMOTE_URL}" 2>/dev/null || true)"
+REMOTE="$(printf '%s' "${REMOTE}" | tr -d '[:space:]')"
+
+if ! printf '%s' "${REMOTE}" | grep -qE '^[0-9]+\.[0-9.]+$'; then
+  printf 'UP_TO_DATE %s\n' "${LOCAL}" > "${CACHE_FILE}"
+  exit 0
+fi
+
+if [[ "${LOCAL}" == "${REMOTE}" ]]; then
+  printf 'UP_TO_DATE %s\n' "${LOCAL}" > "${CACHE_FILE}"
+  exit 0
+fi
+
+printf 'UPGRADE_AVAILABLE %s %s\n' "${LOCAL}" "${REMOTE}" > "${CACHE_FILE}"
+printf 'UPGRADE_AVAILABLE %s %s\n' "${LOCAL}" "${REMOTE}"

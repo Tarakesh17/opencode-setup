@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${0}")" && pwd)"
+KICAD_CLI="$(${SCRIPT_DIR}/kicad-cli-path)"
+
+usage() {
+  cat <<'EOF'
+usage:
+  kicad-render schematic-svg <schematic.kicad_sch> <output_dir> [extra args...]
+  kicad-render schematic-pdf <schematic.kicad_sch> <output.pdf> [extra args...]
+  kicad-render pcb-svg <board.kicad_pcb> <output_dir> [extra args...]
+  kicad-render pcb-pdf <board.kicad_pcb> <output.pdf> [extra args...]
+  kicad-render pcb-render <board.kicad_pcb> <output.png> [extra args...]
+  kicad-render symbol-svg <library.kicad_sym> <output_dir> --symbol <lib:name> [extra args...]
+  kicad-render footprint-svg <library.pretty> <output_dir> --footprint <name> [extra args...]
+EOF
+}
+
+if [[ $# -lt 3 ]]; then
+  usage >&2
+  exit 1
+fi
+
+MODE="$1"
+INPUT="$2"
+OUTPUT="$3"
+shift 3
+
+case "${MODE}" in
+  schematic-svg)
+    exec "${KICAD_CLI}" sch export svg --output "${OUTPUT}" "$@" "${INPUT}"
+    ;;
+  schematic-pdf)
+    exec "${KICAD_CLI}" sch export pdf --output "${OUTPUT}" "$@" "${INPUT}"
+    ;;
+  pcb-svg)
+    exec "${KICAD_CLI}" pcb export svg --output "${OUTPUT}" "$@" "${INPUT}"
+    ;;
+  pcb-pdf)
+    exec "${KICAD_CLI}" pcb export pdf --output "${OUTPUT}" "$@" "${INPUT}"
+    ;;
+  pcb-render)
+    exec "${KICAD_CLI}" pcb render --output "${OUTPUT}" "$@" "${INPUT}"
+    ;;
+  symbol-svg)
+    exec "${KICAD_CLI}" sym export svg --output "${OUTPUT}" "$@" "${INPUT}"
+    ;;
+  footprint-svg)
+    exec "${KICAD_CLI}" fp export svg --output "${OUTPUT}" "$@" "${INPUT}"
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

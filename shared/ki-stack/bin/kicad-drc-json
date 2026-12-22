@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+  printf 'usage: %s <board.kicad_pcb> <output.json> [extra args...]\n' "$0" >&2
+  exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${0}")" && pwd)"
+KICAD_CLI="$(${SCRIPT_DIR}/kicad-cli-path)"
+BOARD="$1"
+OUTPUT="$2"
+shift 2
+
+"${KICAD_CLI}" pcb drc --format json --exit-code-violations --output "${OUTPUT}" "$@" "${BOARD}"

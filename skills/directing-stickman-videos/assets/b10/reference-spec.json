@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "style": "B10 · 图解微纪录片风 · Illustrated Micro-Doc",
+  "reference": {
+    "account": "https://www.instagram.com/oddpocketyt/",
+    "name": "Odd Pocket",
+    "bio": "Do subscribe to our YouTube channel",
+    "observed": "2026-12-14",
+    "window": "2026-11-25 .. 2026-12-13",
+    "followers": 42,
+    "posts": 22,
+    "media_bundled": false,
+    "why_not_bundled": "Instagram media; the workspace rule deletes fetched reels after analysis. Only measurements and text transcripts are stored.",
+    "measured_reels": [
+      {"code": "Dg2MjIzs7vW", "duration": 57.42, "views": 5196, "title": ["DOCTOR DOOM", "VS THANOS"]},
+      {"code": "DgjtFV9MYkz", "duration": 53.58, "views": 2209, "title": ["DOCTOR DOOM", "ORIGIN - PART 2"]},
+      {"code": "DgpkI89scS3", "duration": 44.00, "views": 1281, "title": ["DOCTOR DOOM", "ORIGIN - PART 4"]},
+      {"code": "Dgr8DtWMir5", "duration": 39.52, "views": 1218, "title": ["WHAT IF...", "STONE AGE - 2026"]},
+      {"code": "DgMa40LM70D", "duration": 47.76, "views": 1727, "title": [], "note": "top-left wordmark only"},
+      {"code": "DgaPzpNMwRL", "duration": 40.68, "views": 74, "title": ["NORWAY - 78* NORTH"], "note": "sentence-case captions"}
+    ]
+  },
+  "audience": {
+    "views_median": 1300,
+    "views_max": 5196,
+    "views_min": 74,
+    "followers_at_observation": 42,
+    "reading": "Views are 30x the follower count: reach comes from the Reels/Explore test audience, not followers. Every reel has to work with zero context."
+  },
+  "format": {
+    "native_size": [720, 1280],
+    "aspect": "9:16",
+    "fps": 24,
+    "duration_s": {"min": 31.98, "median": 48.0, "max": 68.31},
+    "bitrate_kbps": {"min": 344, "max": 843},
+    "deliver_at": [1080, 1920],
+    "deliver_note": "The reference is 720x1280 and reads soft on a large phone; upscale the geometry, do not upscale the encode."
+  },
+  "layout_fractions": {
+    "reference_height": 1280,
+    "header_kicker": {"top": [129, 196], "cap_px": [34, 35], "fraction_top": [0.101, 0.153], "fraction_cap": 0.027},
+    "header_title": {"top": [190, 257], "cap_px": [50, 51], "fraction_top": [0.148, 0.201], "fraction_cap": 0.039},
+    "caption": {"top": [968, 1032], "cap_px": [37, 46], "fraction_top": [0.756, 0.806], "fraction_cap": [0.029, 0.036], "bottom_fraction_max": 0.842, "lines": [1, 2]},
+    "watermark": {"top_px": 46, "cap_px": [20, 31], "align": "left", "inset_px": 46},
+    "at_1080x1920": {"kicker_cap": 52, "title_cap": 76, "caption_cap": [56, 69], "watermark_cap": [40, 60]}
+  },
+  "typography": {
+    "header": "heavy condensed all-caps sans with wide tracking; two tiers (small series kicker above a larger episode title)",
+    "caption": "heavy grotesque all-caps, 3-5 words per line, no background plate, soft outer glow",
+    "caption_colour": "per spoken subject, not one global colour",
+    "measured_colours": {
+      "header_doom_mint": "#b2eac5",
+      "header_whatif_gold": "#f8d89c",
+      "caption_warm_white": "#faf0f0",
+      "caption_gold": "#dfd466",
+      "caption_villain_purple": "#c9a6ff",
+      "caption_neutral_green": "#8af0b0"
+    }
+  },
+  "picture": {
+    "grade": {"near_black_101010_share": [0.41, 0.65], "dark_navy_share": [0.06, 0.09], "luma_mean": [29.6, 44.6], "saturation": [0.43, 0.52]},
+    "texture": {"corner_temporal_noise": 5.5, "unique_rgb_per_frame": [39000, 75500], "reading": "not flat vector: continuous grain and soft edges, flat fills, strong vignette"},
+    "drawing": "illustrated 2D characters with one dominant silhouette and one identity prop (mask, crown, glove), flat fills, single rim/glow light, no photographic texture, no 3D",
+    "stage": "dark stage, one saturated accent light, scene inside a rounded inset panel when the beat is a memory/vision"
+  },
+  "overlay_evidence": {
+    "header_mask_temporal_std": [0.16, 0.79],
+    "background_temporal_std": [13.9, 15.5],
+    "reading": "Header text is pixel-stable while the scene moves: it is a composited text layer, not generated text. Captions behave the same way."
+  },
+  "pacing": {
+    "hard_cuts_per_reel": [5, 7],
+    "seconds_per_shot": [6, 10],
+    "global_camera_shift_px_per_frame": [0.14, 5.5],
+    "median_frame_diff_255": {"doom_origin_2": 0.4, "thanos_doom": 2.0, "what_if_stone_age": 2.6, "norway": 3.5},
+    "reading": "Slow illustrated animatic: long shots, camera pushes and small local motion, hard cuts only at story beats. Not meme pacing."
+  },
+  "captions": {
+    "words_per_line": [3, 5],
+    "chunk_seconds": [1.5, 3.0],
+    "case": "uppercase (one series uses sentence case)",
+    "sync": "one chunk per narration phrase",
+    "colour_rule": "subject colour per word: villain purple, narrator/neutral green or white, emphasis gold"
+  },
+  "end_card": {
+    "last_seconds": [2, 4],
+    "observed_text": ["FOLLOW FOR PART 3", "NEXT PART 5", "AVENGERS: DOOMSDAY - DEC 18", "WOULD YOU TELL ME IN THE COMMENTS"],
+    "rule": "one CTA or one dated promise, never both plus a logo"
+  },
+  "audio": {
+    "lr_correlation": [0.968, 0.988],
+    "integrated_lufs": -14.5,
+    "lra_lu": [2.1, 2.6],
+    "energy_100_300hz_share": [0.48, 0.57],
+    "energy_below_100hz_share": [0.05, 0.10],
+    "energy_4k_8k_share": [0.021, 0.031],
+    "share_below_minus_40_dbfs": [0.04, 0.18],
+    "onset_periodicity": [0.06, 0.08],
+    "reading": "Voice-led, near-mono, compressed to about -14.5 LUFS, deep narrator register, low bed filling the gaps; no beat-cut editing."
+  },
+  "series": {
+    "observed": ["DOCTOR DOOM origin (5 parts)", "WHAT IF... (Stone Age 2026)", "science one-offs", "place one-offs"],
+    "rule": "one two-tier header per series, reused word for word; the episode title changes, the kicker does not"
+  },
+  "sources": {
+    "views_durations": "channels/oddpocketyt/posts.json",
+    "measurement_notes": "ffprobe + numpy/cv2 frame statistics + tesseract OCR on 6 reels, 14 Dec 2026"
+  }
+}

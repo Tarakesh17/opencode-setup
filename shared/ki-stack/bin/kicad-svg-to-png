@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+  printf 'usage: %s <input.svg> <output.png>\n' "$0" >&2
+  exit 1
+fi
+
+INPUT="$1"
+OUTPUT="$2"
+
+if command -v inkscape >/dev/null 2>&1; then
+  inkscape "${INPUT}" --export-type=png --export-filename="${OUTPUT}"
+  exit 0
+fi
+
+if command -v cairosvg >/dev/null 2>&1; then
+  cairosvg "${INPUT}" -o "${OUTPUT}"
+  exit 0
+fi
+
+if command -v magick >/dev/null 2>&1; then
+  magick "${INPUT}" "${OUTPUT}"
+  exit 0
+fi
+
+printf 'no SVG to PNG converter found (tried inkscape, cairosvg, magick)\n' >&2
+exit 1

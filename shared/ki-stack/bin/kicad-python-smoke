@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+MODE="${1:-import}"
+
+"${PYTHON_BIN}" - <<'PY' "${MODE}"
+import sys
+
+mode = sys.argv[1]
+
+try:
+    from kipy import KiCad
+except Exception as exc:
+    print(f"python=unavailable")
+    print(f"kipy_import=failed")
+    print(f"error={exc}")
+    raise SystemExit(1)
+
+print("python=ok")
+print("kipy_import=ok")
+
+if mode != "connect":
+    raise SystemExit(0)
+
+try:
+    with KiCad() as k:
+        print("ipc_connect=ok")
+        print(f"version={k.get_version()}")
+        try:
+            board = k.get_board()
+            print(f"board_open=ok")
+            print(f"board_name={board.name}")
+        except Exception as board_exc:
+            print("board_open=failed")
+            print(f"board_error={board_exc}")
+except Exception as exc:
+    print("ipc_connect=failed")
+    print(f"error={exc}")
+    raise SystemExit(2)
+PY

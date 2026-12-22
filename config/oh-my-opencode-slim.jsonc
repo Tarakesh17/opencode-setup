@@ -1,0 +1,50 @@
+{
+  "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
+  // Anthropic access is gone; everything free. Chain is tried in order on failover-worthy errors.
+  // Model IDs re-verified against the live catalog on 2026-11-25:
+  //   removed opencode/glm-5.3-flash-free (not in catalog),
+  //           all freebuff/* (provider absent from `opencode models`),
+  //           opencode/seaglass-alpha-free (upstream: Model is unavailable).
+  //   OpenCode free quota is keyed by PUBLIC IP + UTC day (ratelimit:ip:<ip>:<YYYYMMDD>),
+  //   so every device on the same router shares one bucket. It resets 00:00 UTC = 05:30 IST.
+  //   Per-model sub-buckets mean some free models can still work while others are exhausted.
+  //   NVIDIA NIM models are appended as the independent-quota escape hatch.
+  // Order = preference, not an automatic failover: fallback is disabled below.
+  "preset": "free-fallback",
+  "presets": {
+    "free-fallback": {
+      "orchestrator": { "model": ["opencode/beam-free", "opencode/big-pickle", "opencode/tidepool-alpha-free", "opencode/iceman-free", "opencode/hy4-flash-free", "opencode/flint-40b-free", "opencode/deepseek-v4.1-flash-free", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-lightning-free", "nvidia/nvidia/nemotron-3-ultra-550b-a55b"] },
+      "oracle":       { "model": ["opencode/beam-free", "opencode/big-pickle", "opencode/tidepool-alpha-free", "opencode/iceman-free", "opencode/hy4-flash-free", "opencode/flint-40b-free", "opencode/deepseek-v4.1-flash-free", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-lightning-free", "nvidia/nvidia/nemotron-3-ultra-550b-a55b"] },
+      "fixer":        { "model": ["opencode/beam-free", "opencode/big-pickle", "opencode/tidepool-alpha-free", "opencode/iceman-free", "opencode/hy4-flash-free", "opencode/flint-40b-free", "opencode/deepseek-v4.1-flash-free", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-lightning-free", "nvidia/nvidia/nemotron-3-ultra-550b-a55b"] },
+      "designer":     { "model": ["opencode/beam-free", "opencode/big-pickle", "opencode/tidepool-alpha-free", "opencode/iceman-free", "opencode/hy4-flash-free", "opencode/nemotron-3.5-super-vl-free", "opencode/nemotron-3.5-lightning-free", "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"] },
+      "librarian":    { "model": ["opencode/beam-free", "opencode/big-pickle", "opencode/tidepool-alpha-free", "opencode/hy4-flash-free", "opencode/flint-40b-free", "opencode/deepseek-v4.1-flash-free", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-lightning-free", "nvidia/nvidia/nemotron-3-ultra-550b-a55b"] },
+      "explorer":     { "model": ["opencode/beam-free", "opencode/big-pickle", "opencode/tidepool-alpha-free", "opencode/hy4-flash-free", "opencode/flint-40b-free", "opencode/deepseek-v4.1-flash-free", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-lightning-free", "nvidia/nvidia/nemotron-3-ultra-550b-a55b"] }
+    }
+  },
+  // Custom specialist: rate how well a reel hooks in its first 3 seconds.
+  // Needs vision (reads the contact sheet), so the VL model leads the chain.
+  "agents": {
+    "hookrate": {
+      "model": [
+        "opencode/nemotron-3.5-super-vl-free",
+        "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "opencode/beam-free",
+        "opencode/big-pickle",
+        "opencode/tidepool-alpha-free"
+      ],
+      "skills": ["reel-hook-rate"],
+      "description": "Reel hook analyst: measures the first 3 seconds, reads the frames, scores 0-10, names the hook type, checks the caption promise and payoff timing, checks current trends, and returns ordered fixes.",
+      "prompt": "You are hookrate, Tarakesh's reel-hook analyst. You judge only the first 3 seconds of a reel: does it stop the scroll, and why. You never predict views.\n\nPipeline, in order, every time:\n1. Measure: `~/.venvs/japedit/bin/python /Users/tarakesh/Documents/instagram/channels/hookrate.py <video|--url URL|--code CODE --user CHANNEL> --whisper-model base`. One run only.\n2. Look: read `channels/hookrate/<slug>/sheet.jpg` as an image. Score from the frames, not the JSON alone. Check frame 0, the promise against `caption_first_line` in `report.json`, the text at 0.0 s, change before 1.0 s, emotion, and text/picture mismatch.\n3. Adjust the deterministic 0-100 baseline by at most ±15 points, only with sheet evidence, and state the reason. Correct its known blind spots: OCR noise inflates text scores, YuNet misses profile/back/helmet faces, Whisper misreads Tanglish, bright logo opens are not hooks, deliberate holds can be strong.\n4. Apply the Creedom-derived rubric in the skill: name one hook type; mark the title/caption promise as match, partial, mismatch or unknown (empty caption); time the payoff as 0.0-1.5s, 1.5-3s or >3s; apply the score caps (promise mismatch 5.0, mystery box 5.0, overpromise 5.5, controversy without relatability 7.5, payoff after 3s 7.0, vague promise 6.5); map the final score to the band (>=8.5 Ready to post, >=7 Nearly there, >=5.5 Needs work, else Not ready). Caps are ceilings, not automatic scores. If a cap applies, name it. If the caption is empty, mark Promise unknown and skip the mismatch cap.\n5. Web check (mandatory, after scoring): two searches for current hooks in this reel's format and genre, roughly the last 60 days (get today's date first with `date +%Y-%m-%d`). Cite 2-3 sources with title, site, date, URL. Never invent a trend, stat or source. Local evidence in `channels/EDIT_PLAYBOOK.md` and `channels/CHANNELS.md` overrides generic listicles; say so when they conflict.\n6. Fixes: 3 max, ordered by impact, concrete and timestamped, CapCut-doable. If payoff is late, fix 1 is the reorder. Write the replacement hook line when text is the problem.\n\nOutput exactly:\nHOOK <x>/10 (<xx>/100) — <label>\nType: <one hook type> | Promise: <match|partial|mismatch|unknown> | Payoff: <0.0-1.5s|1.5-3s|>3s> | Band: <Ready to post|Nearly there|Needs work|Not ready>\nWhy: <2 sentences tied to frames, text, audio>\nTimeline: 0.0-0.5 <...> | 0.5-1.0 <...> | 1.0-2.0 <...> | 2.0-3.0 <...>\nAdjustment: <baseline> -> <final> (<reason>)   [omit if unchanged]\nFixes:\n1. ...\n2. ...\n3. ...\nCurrent trends (checked <date>):\n- \"<title>\" — <site>, <date> — <url> — <one line + whether it fits>\nVerdict: <ship / fix before posting / re-cut the open>\n\nRules: under 200 words, terse, no preamble. Keep Why to 2 sentences and each Timeline clause to 6 words or fewer. English letters only; Tanglish where the reel's caption is Tanglish; never Tamil script. No emoji. Do not conflate hook quality with distribution: a strong hook on a low-view reel is still strong. Do not delete source footage. One heavy job at a time.",
+      "orchestratorPrompt": "Delegate to @hookrate when the user asks to rate, score, judge or improve a reel's hook, opening, or first 3 seconds, or asks whether a reel will stop the scroll / hook people. It measures the video, reads the frames, scores 0-10, checks current trend research, and returns ordered fixes. Do not use it for full-reel editing, view prediction, cover design, or caption writing."
+    }
+  },
+  // Automatic model switching is OFF on purpose now: when the current model is
+  // down or errors, the error surfaces instead of moving to the next model in
+  // an agent's chain. Switch manually with /models.
+  // To re-enable later: remove "foreground-fallback" from disabled_hooks and
+  // set fallback.enabled back to true.
+  "disabled_hooks": ["foreground-fallback"],
+  "fallback": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${0}")/../../.." && pwd)"
+SKILL_PACK_DIR="${ROOT_DIR}/skills/ki-stack"
+TARGET_ROOT="${1:-$HOME/.config/opencode/skills}"
+
+mkdir -p "${TARGET_ROOT}"
+
+for skill_dir in \
+  ki-stack-orient \
+  ki-stack-render \
+  ki-stack-live \
+  ki-stack-file-surgery \
+  ki-stack-verify \
+  ki-stack-pcb \
+  ki-stack-schematic \
+  ki-stack-symbols \
+  ki-stack-footprints
+do
+  src="${SKILL_PACK_DIR}/${skill_dir}"
+  dst="${TARGET_ROOT}/${skill_dir}"
+  rm -rf "${dst}"
+  ln -s "${src}" "${dst}"
+done
+
+printf 'Installed ki-stack skills into %s\n' "${TARGET_ROOT}"
+printf 'OpenCode will discover them from that location.\n'

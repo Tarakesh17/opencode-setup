@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -n "${KICAD_CLI:-}" && -x "${KICAD_CLI}" ]]; then
+  printf '%s\n' "${KICAD_CLI}"
+  exit 0
+fi
+
+if command -v kicad-cli >/dev/null 2>&1; then
+  command -v kicad-cli
+  exit 0
+fi
+
+for candidate in \
+  "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli" \
+  "/usr/bin/kicad-cli" \
+  "/usr/local/bin/kicad-cli" \
+  "/snap/bin/kicad-cli"
+do
+  if [[ -x "${candidate}" ]]; then
+    printf '%s\n' "${candidate}"
+    exit 0
+  fi
+done
+
+printf 'kicad-cli not found\n' >&2
+exit 1

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="${1:-$PWD}"
+
+if [[ ! -d "${ROOT}" ]]; then
+  printf 'directory not found: %s\n' "${ROOT}" >&2
+  exit 1
+fi
+
+find "${ROOT}" \( \
+  -name '*.kicad_pro' -o \
+  -name '*.kicad_pcb' -o \
+  -name '*.kicad_sch' -o \
+  -name '*.kicad_sym' -o \
+  -name '*.kicad_dru' -o \
+  -name 'fp-lib-table' -o \
+  -name 'sym-lib-table' -o \
+  -name '*.pretty' \
+\) | sort

@@ -1,0 +1,25 @@
+{
+  "user": "Tarakesh17",
+  "name": "Tarakesh M K P",
+  "role": "ECE @ CIT Chennai '29",
+  "accent": "#38bdf8",
+  "skip": [
+    "esp32-motor-fault-tinyml",
+    "wifi-csi-har",
+    "mini-aeb-warning-node"
+  ],
+  "panels": [
+    {
+      "title": "SENSE",
+      "line": "ADXL345, HC-SR04, MPU6050 at 300 Hz"
+    },
+    {
+      "title": "DECIDE",
+      "line": "128-sample windows, inference on the ESP32"
+    },
+    {
+      "title": "PROVE",
+      "line": "dataset, confusion matrix, reproducible scripts"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# secrets / runtime auth state — never commit
+service.json
+mcp-auth.json
+auth.json
+.env
+.env.*
+
+# dependencies, caches, OS noise
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.playwright-mcp/
+
+# local backups
+*.bak-*
+backup-*.tar.gz
