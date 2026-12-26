@@ -1,7 +1,7 @@
 # opencode-setup
 
 Backup of my OpenCode (v2.6.4) environment: configuration, MCP servers, plugins,
-agents, commands and **48 skills**, restorable on a new machine with one script.
+agents, commands and **49 skills**, restorable on a new machine with one script.
 
 No secrets are committed — OAuth tokens and the local-service password live
 outside git (see [Secrets](#secrets-not-in-this-repo)).
@@ -15,7 +15,7 @@ outside git (see [Secrets](#secrets-not-in-this-repo)).
 | Plugins | `plugins/` + `config/opencode.jsonc` | 4 (1 local, 3 external) |
 | Agents | `config/agents/` | 3 |
 | Commands | `config/commands/` | 5 |
-| Skills | `skills/` | 48 |
+| Skills | `skills/` | 49 |
 | Restore | `install.sh` | 1 script |
 
 ## MCP servers
@@ -57,7 +57,7 @@ Details: `plugins/README.md`.
 - Agents: `embedded`, `hardware`, `review-hw` — `config/agents/`
 - Commands: `/bom`, `/debug`, `/flash`, `/power-budget`, `/review-firmware` — `config/commands/`
 
-## Skills (48)
+## Skills (49)
 
 Packed as plain directories (symlinks resolved). Each skill's `SKILL.md` carries
 its full instructions.
@@ -72,9 +72,10 @@ its full instructions.
 - `firmware-debugger` — firmware debugging via GDB/serial monitor, breakpoints, memory, traces.
 - `pcb-designer` — KiCad schematic capture, placement, routing, DRC, Gerber export, JLCPCB BOM.
 
-### `~/.agents/skills` — 21
+### `~/.agents/skills` — 22
 
 - `ai-video-editor` — talking-head edit: silence/retake cuts with Whisper, code-drawn motion graphics.
+- `anti-ai-poster-design` — posters, banners, flyers with a human-design method (HTML/SVG template, examples, lint + pixel audit, Indic typography). From `sayan1997/anti-ai-poster-design` (MIT).
 - `custom-firmware-bringup` — first-boot checks for custom firmware on reverse-engineered devices.
 - `device-companion-dashboard` — host dashboard for 1–2 bpp device panels (dirty-rect refresh, YAML widgets).
 - `directing-stickman-videos` — stickman explainer/short video pipelines (storyboards, prompts, render).
@@ -136,7 +137,7 @@ cd opencode-setup
 `install.sh` backs up anything it replaces (`.bak-<timestamp>`), copies the
 configs/agents/commands/plugin, rewrites the two absolute paths
 (`cli.json` plugin path, `opencode.jsonc` mcp-video command) for the current
-`$HOME`, symlinks all 48 skills into `~/.config/opencode/skills/`, and copies
+`$HOME`, symlinks all 49 skills into `~/.config/opencode/skills/`, and copies
 `shared/ki-stack/` to `~/.local/share/ki-stack/skills/ki-stack/`.
 
 Then, once per machine:
@@ -172,7 +173,7 @@ Start OpenCode; it installs the three external plugins itself on first start.
 config/     OpenCode configs + service.example.json + agents/ + commands/
 plugins/    local todo-progress plugin + notes on external plugins
 shared/     Ki-Stack shared bin/, references/, templates/, examples/, ETHOS.md
-skills/     48 skills as plain directories
+skills/     49 skills as plain directories
 docs/       UPSTREAM.md — third-party sources, pinned commits, omitted files
 install.sh  restore script for a new machine
 ```
