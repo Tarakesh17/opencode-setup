@@ -1,6 +1,6 @@
 ---
 name: video-edit
-description: Single entry point for ANY video edit. Cut, trim, assemble, silence/filler removal, vertical reel/short, talking-head edit, captions, music mix, motion graphics, explainer, a hook check, or a shot-by-shot breakdown of a reference video (filmed vs AI vs code, captions, cuts, audio, remake plan). Use whenever the user asks to edit, cut, trim, fix, assemble or finish a video, make a reel/short from clips, asks which editor to use, or shares a reference video/account and asks how it was made or how to remake it. Routes to the right specialist skill and runs the edit.
+description: Single entry point for ANY video edit. Cut, trim, assemble, silence/filler removal, vertical reel/short, talking-head edit, captions, music mix, motion graphics, explainer, a hook check, or a shot-by-shot breakdown of a reference video (filmed vs AI vs code, captions, cuts, audio, remake plan). Also routes the Instagram agent pack (write a reel from an idea, caption, swipe file, post-mortem) and C++ 3D code-rendered films (code-to-video-cpp). Use whenever the user asks to edit, cut, trim, fix, assemble or finish a video, make a reel/short from clips, asks which editor to use, or shares a reference video/account and asks how it was made or how to remake it. Routes to the right specialist skill and runs the edit.
 ---
 
 # Video edit — router + house rules
@@ -41,16 +41,24 @@ Everything else (fps, look, cut density, text) comes from the lane's defaults an
 | Explainer, math/algorithm/data animation, 3Blue1Brown style | `manim-video` | `skill: manim-video` |
 | No footage at all, prompt-to-video, cloud render + stylised captions | `open-edit` (needs VEED CLI/credits) | `skill: open-edit` |
 | New stickman / faceless explainer / illustrated micro-doc from a topic or script (not an edit of existing footage) | `directing-stickman-videos` (B10 for the narrated illustrated format) | `skill: directing-stickman-videos` |
+| Code-rendered 3D film in C++: "find a 3D style / recipe", "make this in code", Bauhaus / wet-streets look | `code-to-video-cpp` (§11) | `skill: code-to-video-cpp` |
+| Write a Reel from an idea: hook options, spoken script, on-screen text, timed beat sheet | `ig-reel` (§10) | `skill: ig-reel` |
+| Caption, first line, hashtags, packaging a finished reel | `ig-caption` (§10) | `skill: ig-caption` |
+| "What's working in my niche", swipe file, "why did this flop", weekly plan, long video → reels | `ig-viral`, `ig-audit`, `ig-plan`, `ig-repurpose` (§10) | `skill: ig-viral` / `ig-audit` / `ig-plan` / `ig-repurpose` |
 | "Rate / improve the hook", "will this stop the scroll" | `reel-hook-rate` | `skill: reel-hook-rate`, or the `@hookrate` agent |
 | "How was this video made / is it AI / remake this", or a reference account to study | `rea-video` (§9) | `~/.venvs/rea/bin/rea-video` |
 | Reel ends up finished and public-facing | QC gate (§6) | `@hookrate` agent last |
 
-Not video: `pptx`, `graphify`, `headroom`, `ponytail` — skip them for video work.
+Not video: `pptx`, `graphify`, `headroom`, `ponytail`, `anti-ai-poster-design` — skip them for video work.
+Text-only Instagram lanes (`ig-carousel`, `ig-story`, `ig-profile`, `ig-comment`, `ig-reply`, `ig-dm`) are
+not edit lanes; `ig-human` (§10) runs on any copy before it is shown.
 
 Ties: a **vertical** talking-head clip goes `ai-video-editor` only if it is 16:9 and transcription-driven;
 otherwise cut in `whisper-cut`, then finish in the house reel lane. A reel built from **new** generated
-visuals is `open-edit`/`manim-video`; a reel from **your own footage** is the house lane. A reference video
-you want to **understand** goes `rea-video`; the same footage you want to **finish** goes the house lane.
+visuals is `open-edit` / `manim-video` / `code-to-video-cpp` (code render, §11); a reel from **your own
+footage** is the house lane. A reference video you want to **understand** goes `rea-video`; the same
+footage you want to **finish** goes the house lane. A reel that starts as an **idea** goes `ig-reel` →
+shoot/cut in the house lane → `ig-caption` + `ig-human` → `@hookrate` on the file → `ig-audit` after posting.
 
 ## 3. House reel lane (the default for reels)
 
@@ -104,6 +112,10 @@ Sources: 4K/HLG iPhone clips are slow (~0.4 fps) — bake tone map + grade to a 
    ≥2x, shares 1–5% of viewers, 3 s hold. Build the loop (last frame flows into frame 0), put the
    payoff at ~70–80% so a rewatch is cheap, and add one "send this to…" line (caption + end card).
 7. Read stats at **24 h**: 3 s hold, shares, saves. Likes are not the score.
+
+Write the first line with `ig-reel` (`hookscore.py` ranks candidates, `beats.py` times the script) and the
+caption with `ig-caption` (`caption.py` lints it). Those are text heuristics; the hook score that counts
+is `hookrate.py` on the rendered file (§6).
 
 ## 4. Voice-over (any lane that generates a narrator)
 
@@ -206,6 +218,9 @@ loudnorm=I=-16:TP=-1.5:LRA=9,alimiter=limit=0.841:level=false:attack=3:release=6
 - One MP4 per reel, music mixed in, unique filename in the project folder (`<project>/<name>.mp4`).
 - `<project>/README.md`: what changed, cut plan or command list, song + offset, caption options,
   hashtags, gotchas, and the QC numbers. This is the handoff — write it last, from the real values.
+- Caption + packaging: `ig-caption` → `caption.py cap.txt --keywords "…"` (READY exits 0, anything else
+  exits 1) → `ig-human/humanize.py` then `detect.py` before showing the copy (§10). House rules (§3) win
+  over the generic pack: collab, ≤5 hashtags, short first caption line, one "send this to…" line.
 - Archive when the external drive is mounted: copy MP4 + README (+ cover) to
   `/Volumes/loco drive/Instagram reels/NN <project>/` (next free number) with `cp -pX`, then
   `find "/Volumes/loco drive/Instagram reels" -name '._*' -delete`, verify with `shasum -a 1`,
@@ -227,6 +242,12 @@ loudnorm=I=-16:TP=-1.5:LRA=9,alimiter=limit=0.841:level=false:attack=3:release=6
   it as unavailable rather than faking a local equivalent.
 - `rea-video`: ~5.5 min and ~20 MB of output for a 24 s 720p clip, plus 216 MB of models on first run.
   Start it as the one heavy job and read only `VIDEO.md`/`video/`, never `breakdown.json` (§9).
+- `ig-*` pack (§10): state is `~/.config/opencode/instagram/` (localized from `~/.claude/instagram/`);
+  tools run from the skill folder or by full path. `hookscore.py` exits 1 below 70; `caption.py` exits 1
+  unless READY; `detect.py` exits 1 when flagged.
+- `code-to-video-cpp` (§11): run `scripts/styles.py` from the skill folder; only `113.mp4` and `503.mp4`
+  exist in `library/previews/` (other samples are not packed — `extract` builds them). One preview frame
+  at study 503 took ~19 s; a full clip is a heavy job.
 
 ## 9. rea-video — break down a reference video
 
@@ -263,4 +284,88 @@ captions with timings (SRT + ASS), cut and beat timing, and stem-separated audio
 - The report is a **plan, not a licence**: never reuse the reference's footage, music, cast or likeness.
   For a new story, hand the format findings to `directing-stickman-videos` (B10 for the illustrated
   micro-doc shape) or the house lane.
+
+## 10. Instagram agent pack — writing, packaging, post-mortem
+
+Thirteen `ig-*` skills (`~/.agents/skills/ig-*`, from `Jakeschincariol/instagram-agent-skill`, MIT). They
+write, plan and audit the post; they do not edit or render video. The measured hook check on a finished
+file is still `hookrate.py` / `@hookrate` (§6).
+
+- State lives in `~/.config/opencode/instagram/` (paths localized from upstream `~/.claude/instagram/`):
+  `voice.md` (the user's voice profile, seeded blank from `opencode-setup/templates/voice.md` — ask for
+  three of their own reels and fill it in before writing), `swipe.md` (written by `ig-viral`), `plan.md`
+  (written by `ig-plan`), `log.md` (appended by `ig-reel` / `ig-comment`).
+- The pack is generic; house rules in §3 still apply on top: collab from posting, frame-0 text or face,
+  12–25 s memes, ≤5 hashtags, gate-loop design, 24 h stats.
+
+| Skill | Use it for | Tool |
+|---|---|---|
+| `ig-reel` | idea → 26 hook formulas, spoken script, on-screen text, timed beat sheet | `hookscore.py`, `beats.py` |
+| `ig-viral` | what's working in the niche, ranked by multiple over the account's own median → swipe file | `swipe.py` |
+| `ig-caption` | first line under the 125-char cut, body, hashtags, single ask, search terms | `caption.py` |
+| `ig-carousel` | cover + slide-by-slide copy + 1080×1350 files | — |
+| `ig-story` | daily story sequence, sticker jobs, DM funnel | — |
+| `ig-profile` | profile scored /100 on a 12-part rubric, rewritten fix-first | `rubric.json` |
+| `ig-plan` | the week: what to post, which format, when, who to engage | writes `plan.md` |
+| `ig-human` | strip em dashes / slop / invisible chars, score the AI fingerprint | `humanize.py`, `detect.py`, `slop.json` |
+| `ig-comment`, `ig-reply`, `ig-dm` | comments on others' posts; replies under your own; outreach DMs | — |
+| `ig-repurpose` | one long asset → a week of reels and carousels | — |
+| `ig-audit` | post-mortem on pasted insights/posts, ranked by outlier multiple | — |
+
+Tools (stdlib only; run from the skill folder or by full path):
+
+```bash
+python3 ~/.config/opencode/skills/ig-reel/hookscore.py hooks.txt     # or --hook "one line"
+python3 ~/.config/opencode/skills/ig-reel/beats.py script.txt --target 30
+python3 ~/.config/opencode/skills/ig-caption/caption.py cap.txt --keywords "a,b"
+python3 ~/.config/opencode/skills/ig-human/humanize.py draft.txt --report
+python3 ~/.config/opencode/skills/ig-human/detect.py draft.txt
+python3 ~/.config/opencode/skills/ig-viral/swipe.py captured.tsv --out ~/.config/opencode/instagram/swipe.md
+```
+
+- `hookscore.py` exits 0 only when the best hook scores ≥70 (STRONG; also needs min property ≥55 and no
+  dealbreaker flag). It is a **heuristic, not a view predictor**: upstream measured AUC 0.83 separating
+  written-to-be-bad hooks from real ones but only 0.56 for one creator's hits vs misses. Use it to catch
+  greetings, preambles, vague lines and slow lines; never report its score as expected views.
+- `caption.py` verdicts: READY (exit 0), REVIEW (WARNs: first line over ~125 chars, link in caption, no
+  or several asks, filler tags, a tag inside the visible window, emoji density, a missing search term),
+  FIX (exit 1 — over 2200 chars, blank first line or one opening on #/@, >5 hashtags, none of the
+  `--keywords` present). `detect.py` exits 1 when flagged.
+- `humanize.py` then `detect.py` before showing any caption, script, comment, reply or DM — our own copy
+  included.
+- `ig-viral` is read-only browsing by the user: it says do not scrape and never log in. Captured TSV
+  header: `account  followers  median  views  hook` (`median` is the better baseline; leave it out and
+  `followers` is used). `swipe.py --out` was fixed locally to accept a bare filename.
+- Every `ig-*` output ends at a gate: nothing in the pack publishes anything — ask the user.
+
+## 11. code-to-video-cpp — C++ 3D style films
+
+`code-to-video-cpp` (`~/.agents/skills/code-to-video-cpp`, from `petergpt/cpp-3d-styles` @ `21d98c1`, MIT)
+ships the full 52 MB `library/`: `index.sqlite` (630 recipes), `recipes/`, `source/` (255 C++ builds),
+`second/` (16 second-subject builds), stills for all 630, preview MP4s only for 113 and 503, plus
+`references/` (atlas, filmmaking, rendering, motion, sound, direction, performance, photography,
+printing, screening). Run everything **from the skill folder** so `scripts/styles.py` finds `library/`:
+
+```bash
+cd ~/.config/opencode/skills/code-to-video-cpp
+python3 scripts/styles.py find "wet streets at night"   # or --simple / --classics / --school / facets
+python3 scripts/styles.py show 503                      # --full for example + transfer + control
+python3 scripts/styles.py code 503                      # entry points to keep or change
+python3 scripts/styles.py extract 503 ./study           # + --new-subject for the 16 second scenes
+python3 scripts/styles.py sample 503 ./ref.mp4          # only 113.mp4 and 503.mp4 exist locally
+cd ./study && bash run.sh --preview 52                  # one PNG frame (study 503: ~19 s)
+bash run.sh                                             # full clip
+```
+
+- Toolchain: `clang++` (C++20) + `ffmpeg` / `ffprobe` — both present here. A full clip is a heavy job:
+  one at a time, `nohup nice -n 5 … > work/render.log 2>&1 &`, then §6 QC.
+- Studies 1–500 share source in groups of four (study codes like `67a`) and support `bash run.sh
+  --control`, `--frames 120 --output first.mp4`, `--solo shot.cpp`; later studies are self-contained.
+  `run.sh --preview N` writes into the study's `src/.../scratch/` (503 frame 52 → `src/126/scratch/c-052.png`).
+- Follow `references/atlas.md` (adapt a style: pick two visible properties, keep the behaviour, change
+  subject, blocking and camera) and `references/filmmaking.md` (direction → prove the hardest beat in
+  motion → edit, sound, print). Its final step wants an independent reviewer (GPT-6.3-Astra + Video
+  Tool) — not available on this machine: do the §6 visual QC yourself and state the review was not run.
+- `rea-video` (§9) reports "code render" shots; this is the skill that produces one. Keep the technique,
+  never the reference's cast or IP.
 
