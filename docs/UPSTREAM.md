@@ -1,6 +1,6 @@
 # Upstream sources and omitted files
 
-All 63 skills are packed under `skills/` as plain directories. Dependencies
+All 64 skills are packed under `skills/` as plain directories. Dependencies
 (`node_modules`, `__pycache__`, `.git`) and the large binary media of two
 third-party video skills are omitted to keep the repo small. Nothing that was
 omitted is needed to read or edit a skill; the two video skills need their
@@ -17,6 +17,7 @@ it directly.
 | `anti-ai-poster-design` | `https://github.com/sayan1997/anti-ai-poster-design.git` | `6f19a04` (21 Nov 2026) | Complete skill dir — `SKILL.md`, `references/` (4 docs), `assets/template.html`, `examples/` (4 HTML + PNG), `scripts/` (lint, pixel audit, render) — plus the upstream `LICENSE` (MIT) inside the skill dir | — (the repo's root `PORTABLE_PROMPT.md` is not part of the skill) |
 | `ig-reel`, `ig-viral`, `ig-caption`, `ig-carousel`, `ig-story`, `ig-profile`, `ig-plan`, `ig-human`, `ig-comment`, `ig-reply`, `ig-dm`, `ig-repurpose`, `ig-audit` (13) | `https://github.com/Jakeschincariol/instagram-agent-skill.git` | `d03c56b` (13 Sep 2026) | Complete skill dirs — `SKILL.md`, `hooks.json` (26 formulas), `slop.json`, `rubric.json`, and the 6 Python tools (`hookscore.py`, `beats.py`, `caption.py`, `humanize.py`, `detect.py`, `swipe.py`); upstream MIT `LICENSE` copied into each skill dir; `templates/voice.md` at repo root | Local edits: state paths `~/.claude/instagram/` → `~/.config/opencode/instagram/` (voice, swipe, log, plan); `ig-viral/swipe.py --out` no longer crashes when the output path has no directory. Omitted: `.claude-plugin/` manifests and repo README. Restore: `git clone https://github.com/Jakeschincariol/instagram-agent-skill.git`. |
 | `code-to-video-cpp` | `https://github.com/petergpt/cpp-3d-styles.git` | `21d98c1` (20 Dec 2026) | Complete skill dir — `SKILL.md`, `agents/openai.yaml`, `references/` (8 guides + render library), `scripts/` (`styles.py`, `print_film.py`, `compare_tracks.py`, `check_bones.cpp`), `library/` (`index.sqlite`, 630 recipes, C++ source, stills, previews for 113 and 503, `print_study.py`) — plus the upstream `LICENSE` (MIT) inside the skill dir | `scripts/__pycache__`; the rest of the repo (`films/` 16 long films, viewer, tools, examples, tests) is not part of the skill. Restore: `git clone https://github.com/petergpt/cpp-3d-styles.git` (or its 1.1 GB release zip for all clips). |
+| `remotion-best-practices` | `https://github.com/remotion-dev/skills.git` | `2d81424` (21 Dec 2026), skill version 4.0.551 | Complete skill dir — `SKILL.md` router + 14 nested reference dirs (`remotion-create`, `remotion-markup`, `remotion-captions`, `remotion-maps`, `remotion-elements`, `remotion-render`, `remotion-studio`, `remotion-license`, …), 130 files / 452 KB | Upstream repo has no `LICENSE` file; Remotion licence terms apply (free for individuals and teams up to 3 — see the bundled `remotion-license` reference). The repo's 13 top-level `skills/remotion-*` dirs duplicate the same docs for plugin installs and were not copied. Restore: `git clone https://github.com/remotion-dev/skills.git`. |
 | `manim-video` | `https://github.com/ApliroAI/manim-video-lab.git` | `6219393` (6 Jul 2026) | Complete skill, minus `.git` | — |
 | `bom`, `datasheets`, `digikey`, `element14`, `emc`, `jlcpcb`, `kicad`, `lcsc`, `mouser`, `pcbway`, `spice` (11) | `https://github.com/aklofas/kicad-happy.git` | `6b9767e` (15 Nov 2026) | `skills/` subset only (each skill self-contained, scripts included) | Rest of the repo (docs, installers, other agent manifests). Restore: `git clone https://github.com/aklofas/kicad-happy.git`. |
 | `ki-stack-file-surgery`, `ki-stack-footprints`, `ki-stack-live`, `ki-stack-orient`, `ki-stack-pcb`, `ki-stack-render`, `ki-stack-schematic`, `ki-stack-symbols`, `ki-stack-verify` (9) | `https://github.com/Milind220/Ki-Stack.git` | `d5f5d01` (23 May 2026) | 9 skill directories + shared `bin/`, `references/`, `templates/`, `examples/`, `ETHOS.md` under `shared/ki-stack/` | `install.sh` copies `shared/ki-stack/` to `~/.local/share/ki-stack/skills/ki-stack/` (the location the skills expect as `$KI_STACK_DIR`). |
@@ -24,6 +25,17 @@ it directly.
 No upstream git remote was recorded for `ai-video-editor`, `graphify`,
 `dev-profile` and the remaining local/`~/.agents/skills` skills; they are
 packed as-is from `~/.config/opencode/skills/` and `~/.agents/skills/`.
+
+## Evaluated, not installed (27 Dec 2026)
+
+From the "5 free Claude skills" reel — the #1 pack (`instagram-agent-skill`)
+is already packed above.
+
+| Repo | Why not installed |
+|---|---|
+| `coreyhaines31/marketingskills` (53 skills, 4.9 MB, MIT, 69k stars) | CRO / SEO / ads / copywriting; only `social` is Instagram-relevant and overlaps `ig-reel` + `ig-caption`; the AI-phrase ban is already `ig-human` (`slop.json`). |
+| `Remocn/remocn` (91 MB repo; Claude plugin = 5 skills + 2 agents, 132 KB) | Claude-plugin format; real use is `npx shadcn add @remocn/<name>` per component from remocn.dev into a Remotion project (registry 24.7 MB, 3,710 files). Pull later only if a Remotion job needs ready-made scenes. |
+| `anthropics/skills` → `skill-creator` (225 KB) | Its eval loop shells out to `claude -p` (`scripts/run_eval.py:71`) and the `claude` CLI is not installed here; skill-building is covered by `reflect`. |
 
 ## Plugin-provided skills
 

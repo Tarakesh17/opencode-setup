@@ -1,7 +1,7 @@
 # opencode-setup
 
 Backup of my OpenCode (v2.6.4) environment: configuration, MCP servers, plugins,
-agents, commands and **63 skills**, restorable on a new machine with one script.
+agents, commands and **64 skills**, restorable on a new machine with one script.
 
 No secrets are committed — OAuth tokens and the local-service password live
 outside git (see [Secrets](#secrets-not-in-this-repo)).
@@ -15,7 +15,7 @@ outside git (see [Secrets](#secrets-not-in-this-repo)).
 | Plugins | `plugins/` + `config/opencode.jsonc` | 4 (1 local, 3 external) |
 | Agents | `config/agents/` | 3 |
 | Commands | `config/commands/` | 5 |
-| Skills | `skills/` | 63 |
+| Skills | `skills/` | 64 |
 | Restore | `install.sh` | 1 script |
 
 ## MCP servers
@@ -57,7 +57,7 @@ Details: `plugins/README.md`.
 - Agents: `embedded`, `hardware`, `review-hw` — `config/agents/`
 - Commands: `/bom`, `/debug`, `/flash`, `/power-budget`, `/review-firmware` — `config/commands/`
 
-## Skills (63)
+## Skills (64)
 
 Packed as plain directories (symlinks resolved). Each skill's `SKILL.md` carries
 its full instructions.
@@ -72,7 +72,7 @@ its full instructions.
 - `firmware-debugger` — firmware debugging via GDB/serial monitor, breakpoints, memory, traces.
 - `pcb-designer` — KiCad schematic capture, placement, routing, DRC, Gerber export, JLCPCB BOM.
 
-### `~/.agents/skills` — 36
+### `~/.agents/skills` — 37
 
 - `ai-video-editor` — talking-head edit: silence/retake cuts with Whisper, code-drawn motion graphics.
 - `anti-ai-poster-design` — posters, banners, flyers with a human-design method (HTML/SVG template, examples, lint + pixel audit, Indic typography). From `sayan1997/anti-ai-poster-design` (MIT).
@@ -93,6 +93,7 @@ its full instructions.
 - `ponytail` — lazy senior dev mode: smallest change that fully solves the task.
 - `pptx` — generate/manipulate PowerPoint decks programmatically.
 - `reel-hook-rate` — score a reel's first 3 seconds (0–10) with frame evidence and trend checks.
+- `remotion-best-practices` — official Remotion router (v4.0.551): create, markup, captions, maps, Elements, rendering, Studio, upgrade; nested reference docs. From `remotion-dev/skills`.
 - `serial-and-usb-recon` — passively capture USB enumeration/boot logs; redact before commit.
 - `video-edit` — single entry point routing any video edit to the right specialist skill.
 - `video-shotcraft` — Remotion product videos from web pages: shot cards, Ink Press, beat sync, SFX.
@@ -154,7 +155,7 @@ cd opencode-setup
 `install.sh` backs up anything it replaces (`.bak-<timestamp>`), copies the
 configs/agents/commands/plugin, rewrites the two absolute paths
 (`cli.json` plugin path, `opencode.jsonc` mcp-video command) for the current
-`$HOME`, symlinks all 63 skills into `~/.config/opencode/skills/`, copies
+`$HOME`, symlinks all 64 skills into `~/.config/opencode/skills/`, copies
 `shared/ki-stack/` to `~/.local/share/ki-stack/skills/ki-stack/`, and seeds
 `~/.config/opencode/instagram/voice.md` from `templates/voice.md` if it does
 not exist.
@@ -198,7 +199,7 @@ Start OpenCode; it installs the three external plugins itself on first start.
 config/     OpenCode configs + service.example.json + agents/ + commands/
 plugins/    local todo-progress plugin + notes on external plugins
 shared/     Ki-Stack shared bin/, references/, templates/, examples/, ETHOS.md
-skills/     63 skills as plain directories
+skills/     64 skills as plain directories
 templates/  voice.md — blank Instagram voice profile
 docs/       UPSTREAM.md — third-party sources, pinned commits, omitted files
 install.sh  restore script for a new machine

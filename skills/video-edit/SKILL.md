@@ -38,6 +38,7 @@ Everything else (fps, look, cut density, text) comes from the lane's defaults an
 | "Cut the silence / dead air / filler words", transcript-based, join takes | `whisper-cut` (word timings) or `ffmpeg-auto-edit` (silence-only, inspect first) | `skill: whisper-cut` / `skill: ffmpeg-auto-edit` |
 | Any lane needs a generated narrator | **Voice-over rules** (§4) before the lane's own render | `scripts/vo_qc.py` |
 | Product promo, shot cards, typography/motion-graphics inserts, beat sync, SFX search | `video-shotcraft` | `skill: video-shotcraft` |
+| Remotion React code: create/modify a Remotion composition, markup, captions, maps, Elements, rendering, Studio, upgrade | `remotion-best-practices` (official Remotion skill) | `skill: remotion-best-practices` |
 | Explainer, math/algorithm/data animation, 3Blue1Brown style | `manim-video` | `skill: manim-video` |
 | No footage at all, prompt-to-video, cloud render + stylised captions | `open-edit` (needs VEED CLI/credits) | `skill: open-edit` |
 | New stickman / faceless explainer / illustrated micro-doc from a topic or script (not an edit of existing footage) | `directing-stickman-videos` (B10 for the narrated illustrated format) | `skill: directing-stickman-videos` |
@@ -232,6 +233,10 @@ loudnorm=I=-16:TP=-1.5:LRA=9,alimiter=limit=0.841:level=false:attack=3:release=6
   (boolean) on this ffmpeg — otherwise it fails on the missing `ass=`.
 - `video-shotcraft`: npm/Remotion packages are not installed globally; install inside the project only,
   and never render it in parallel with another heavy job.
+- `remotion-best-practices` (official Remotion router, v4.0.551, `remotion-dev/skills` @ `2d81424`, 27 Dec 2026):
+  one skill dir with nested docs (create, markup, captions, maps, elements, render, studio, license, upgrade).
+  Load it before writing or changing Remotion React code. Same npm rule as `video-shotcraft` — packages live
+  inside the project, one heavy job at a time. Remotion is free for individuals / teams up to 3.
 - `open-edit`: needs the VEED CLI plus credits; it is the only cloud lane — confirm before spending.
 - `manim-video`: Docker/Manim install is heavy; check it is present before promising a render.
 - `whisper-cut` / `ffmpeg-auto-edit`: inspect-first, cut lists before touching the source.
