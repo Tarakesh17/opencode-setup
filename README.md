@@ -1,7 +1,7 @@
 # opencode-setup
 
 Backup of my OpenCode (v2.6.4) environment: configuration, MCP servers, plugins,
-agents, commands and **49 skills**, restorable on a new machine with one script.
+agents, commands and **63 skills**, restorable on a new machine with one script.
 
 No secrets are committed — OAuth tokens and the local-service password live
 outside git (see [Secrets](#secrets-not-in-this-repo)).
@@ -15,7 +15,7 @@ outside git (see [Secrets](#secrets-not-in-this-repo)).
 | Plugins | `plugins/` + `config/opencode.jsonc` | 4 (1 local, 3 external) |
 | Agents | `config/agents/` | 3 |
 | Commands | `config/commands/` | 5 |
-| Skills | `skills/` | 49 |
+| Skills | `skills/` | 63 |
 | Restore | `install.sh` | 1 script |
 
 ## MCP servers
@@ -57,7 +57,7 @@ Details: `plugins/README.md`.
 - Agents: `embedded`, `hardware`, `review-hw` — `config/agents/`
 - Commands: `/bom`, `/debug`, `/flash`, `/power-budget`, `/review-firmware` — `config/commands/`
 
-## Skills (49)
+## Skills (63)
 
 Packed as plain directories (symlinks resolved). Each skill's `SKILL.md` carries
 its full instructions.
@@ -72,10 +72,11 @@ its full instructions.
 - `firmware-debugger` — firmware debugging via GDB/serial monitor, breakpoints, memory, traces.
 - `pcb-designer` — KiCad schematic capture, placement, routing, DRC, Gerber export, JLCPCB BOM.
 
-### `~/.agents/skills` — 22
+### `~/.agents/skills` — 36
 
 - `ai-video-editor` — talking-head edit: silence/retake cuts with Whisper, code-drawn motion graphics.
 - `anti-ai-poster-design` — posters, banners, flyers with a human-design method (HTML/SVG template, examples, lint + pixel audit, Indic typography). From `sayan1997/anti-ai-poster-design` (MIT).
+- `code-to-video-cpp` — find a C++ 3D Styles recipe (630 styles), extract the working C++ scene, adapt and render it; ships the full style library. From `petergpt/cpp-3d-styles` (MIT).
 - `custom-firmware-bringup` — first-boot checks for custom firmware on reverse-engineered devices.
 - `device-companion-dashboard` — host dashboard for 1–2 bpp device panels (dirty-rect refresh, YAML widgets).
 - `directing-stickman-videos` — stickman explainer/short video pipelines (storyboards, prompts, render).
@@ -96,6 +97,22 @@ its full instructions.
 - `video-edit` — single entry point routing any video edit to the right specialist skill.
 - `video-shotcraft` — Remotion product videos from web pages: shot cards, Ink Press, beat sync, SFX.
 - `whisper-cut` — Whisper word timings + silencedetect cut lists, ffmpeg/Remotion render.
+
+**Instagram agent pack** — 13 skills from `Jakeschincariol/instagram-agent-skill` (MIT). State lives in `~/.config/opencode/instagram/` (`voice.md`, `swipe.md`, `log.md`, `plan.md`); blank template in `templates/voice.md`.
+
+- `ig-reel` — one idea into a Reel: 26 hook formulas scored (`hookscore.py`), spoken script, on-screen text, timed beat sheet (`beats.py`).
+- `ig-viral` — what is working in the niche, ranked by multiple over each account's own median; writes the swipe file (`swipe.py`).
+- `ig-caption` — caption + hashtags, linted against the 125-character feed cut (`caption.py`).
+- `ig-carousel` — cover, slide-by-slide copy and 1080×1350 files.
+- `ig-story` — daily story sequence, sticker jobs, DM funnel.
+- `ig-profile` — profile score /100 against a 12-part rubric, rewritten in fix-first order (`rubric.json`).
+- `ig-plan` — the week: what to post, which format, when, who to engage.
+- `ig-human` — strip em dashes, slop words and invisible characters, then score the AI fingerprint (`humanize.py`, `detect.py`, `slop.json`).
+- `ig-comment` — comments on other people's posts (nine types).
+- `ig-reply` — replies under your own posts, sorted by which ones are worth answering.
+- `ig-dm` — keyword delivery, first message, collab pitch, two follow-ups.
+- `ig-repurpose` — one long asset into a week of reels and carousels.
+- `ig-audit` — post-mortem on what you posted, ranked by outlier multiple.
 
 ### kicad-happy — 11
 
@@ -137,8 +154,10 @@ cd opencode-setup
 `install.sh` backs up anything it replaces (`.bak-<timestamp>`), copies the
 configs/agents/commands/plugin, rewrites the two absolute paths
 (`cli.json` plugin path, `opencode.jsonc` mcp-video command) for the current
-`$HOME`, symlinks all 49 skills into `~/.config/opencode/skills/`, and copies
-`shared/ki-stack/` to `~/.local/share/ki-stack/skills/ki-stack/`.
+`$HOME`, symlinks all 63 skills into `~/.config/opencode/skills/`, copies
+`shared/ki-stack/` to `~/.local/share/ki-stack/skills/ki-stack/`, and seeds
+`~/.config/opencode/instagram/voice.md` from `templates/voice.md` if it does
+not exist.
 
 Then, once per machine:
 
@@ -166,6 +185,12 @@ Start OpenCode; it installs the three external plugins itself on first start.
   template textures, demo mp4s) are stripped; code, docs, scripts, JSON specs
   and the text parts of `assets/` are kept. Upstream repos and commits to
   restore them: `docs/UPSTREAM.md`.
+- **Instagram state:** `voice.md`, `swipe.md`, `log.md` and `plan.md` in
+  `~/.config/opencode/instagram/` are personal and stay out of git; only the
+  blank `templates/voice.md` is packed.
+- **`code-to-video-cpp` is packed complete:** its `library/` (C++ source,
+  recipes, stills, previews, index) is 52 MB and is needed for `extract` and
+  `sample`, so it travels with the skill.
 
 ## Repo map
 
@@ -173,7 +198,8 @@ Start OpenCode; it installs the three external plugins itself on first start.
 config/     OpenCode configs + service.example.json + agents/ + commands/
 plugins/    local todo-progress plugin + notes on external plugins
 shared/     Ki-Stack shared bin/, references/, templates/, examples/, ETHOS.md
-skills/     49 skills as plain directories
+skills/     63 skills as plain directories
+templates/  voice.md — blank Instagram voice profile
 docs/       UPSTREAM.md — third-party sources, pinned commits, omitted files
 install.sh  restore script for a new machine
 ```

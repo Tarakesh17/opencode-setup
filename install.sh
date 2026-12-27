@@ -79,6 +79,15 @@ for d in "$REPO_DIR/skills"/*/; do
 done
 say "skills: $count linked into $CONFIG_DIR/skills"
 
+# 4b. Instagram agent pack: seed the voice profile from the template ----------
+mkdir -p "$CONFIG_DIR/instagram"
+if [ ! -f "$CONFIG_DIR/instagram/voice.md" ]; then
+  cp "$REPO_DIR/templates/voice.md" "$CONFIG_DIR/instagram/voice.md"
+  say "instagram: voice template copied to $CONFIG_DIR/instagram/voice.md (fill it in)"
+else
+  say "instagram: $CONFIG_DIR/instagram/voice.md already exists, left untouched"
+fi
+
 # 5. Shared Ki-Stack support files (bin/, references/, templates/, examples/) --
 if [ ! -d "$SHARE_DIR" ]; then
   mkdir -p "$(dirname "$SHARE_DIR")"
