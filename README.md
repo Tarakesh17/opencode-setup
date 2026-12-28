@@ -1,7 +1,7 @@
 # opencode-setup
 
 Backup of my OpenCode (v2.6.4) environment: configuration, MCP servers, plugins,
-agents, commands and **64 skills**, restorable on a new machine with one script.
+agents, commands and **67 skills**, restorable on a new machine with one script.
 
 No secrets are committed — OAuth tokens and the local-service password live
 outside git (see [Secrets](#secrets-not-in-this-repo)).
@@ -15,7 +15,7 @@ outside git (see [Secrets](#secrets-not-in-this-repo)).
 | Plugins | `plugins/` + `config/opencode.jsonc` | 4 (1 local, 3 external) |
 | Agents | `config/agents/` | 3 |
 | Commands | `config/commands/` | 5 |
-| Skills | `skills/` | 64 |
+| Skills | `skills/` | 67 |
 | Restore | `install.sh` | 1 script |
 
 ## MCP servers
@@ -57,7 +57,7 @@ Details: `plugins/README.md`.
 - Agents: `embedded`, `hardware`, `review-hw` — `config/agents/`
 - Commands: `/bom`, `/debug`, `/flash`, `/power-budget`, `/review-firmware` — `config/commands/`
 
-## Skills (64)
+## Skills (67)
 
 Packed as plain directories (symlinks resolved). Each skill's `SKILL.md` carries
 its full instructions.
@@ -72,7 +72,7 @@ its full instructions.
 - `firmware-debugger` — firmware debugging via GDB/serial monitor, breakpoints, memory, traces.
 - `pcb-designer` — KiCad schematic capture, placement, routing, DRC, Gerber export, JLCPCB BOM.
 
-### `~/.agents/skills` — 37
+### `~/.agents/skills` — 40
 
 - `ai-video-editor` — talking-head edit: silence/retake cuts with Whisper, code-drawn motion graphics.
 - `anti-ai-poster-design` — posters, banners, flyers with a human-design method (HTML/SVG template, examples, lint + pixel audit, Indic typography). From `sayan1997/anti-ai-poster-design` (MIT).
@@ -80,6 +80,7 @@ its full instructions.
 - `custom-firmware-bringup` — first-boot checks for custom firmware on reverse-engineered devices.
 - `device-companion-dashboard` — host dashboard for 1–2 bpp device panels (dirty-rect refresh, YAML widgets).
 - `directing-stickman-videos` — stickman explainer/short video pipelines (storyboards, prompts, render).
+- `docx` — Word documents (`.docx`/`.dotx`): create with docx-js, edit OOXML, tracked changes, comments, XSD validation. From `anthropics/skills` (Apache-2.0).
 - `ffmpeg-auto-edit` — free ffmpeg auto-editing: cut silence, concat takes, burn captions.
 - `firmware-image-analysis` — static analysis of firmware images (partitions, headers, strings, subsystems).
 - `firmware-reverse-engineer` — recover memory map, functions, peripherals, protocols from MCU binaries.
@@ -90,14 +91,16 @@ its full instructions.
 - `manim-video` — Manim CE explainers, math animations, architecture diagrams.
 - `mcu-safe-backup` — read-only flash backup and recovery path before modifying an MCU.
 - `open-edit` — VEED-engine video runs: captions, reframes, layered motion graphics.
+- `pdf` — PDF read/extract/merge/split/forms/watermarks/images (pypdf, pdfplumber, reportlab; pypdfium2 fallback). From `anthropics/skills` (Apache-2.0).
 - `ponytail` — lazy senior dev mode: smallest change that fully solves the task.
-- `pptx` — generate/manipulate PowerPoint decks programmatically.
+- `pptx` — PowerPoint decks (`.pptx`/`.potx`): pptxgenjs structured decks, themes, charts, validation, thumbnails. From `anthropics/skills` (Apache-2.0).
 - `reel-hook-rate` — score a reel's first 3 seconds (0–10) with frame evidence and trend checks.
 - `remotion-best-practices` — official Remotion router (v4.0.551): create, markup, captions, maps, Elements, rendering, Studio, upgrade; nested reference docs. From `remotion-dev/skills`.
 - `serial-and-usb-recon` — passively capture USB enumeration/boot logs; redact before commit.
 - `video-edit` — single entry point routing any video edit to the right specialist skill.
 - `video-shotcraft` — Remotion product videos from web pages: shot cards, Ink Press, beat sync, SFX.
 - `whisper-cut` — Whisper word timings + silencedetect cut lists, ffmpeg/Remotion render.
+- `xlsx` — Excel workbooks (`.xlsx`/`.xlsm`/`.csv`): openpyxl formulas/formatting/charts, LibreOffice recalculation, validation. From `anthropics/skills` (Apache-2.0).
 
 **Instagram agent pack** — 13 skills from `Jakeschincariol/instagram-agent-skill` (MIT). State lives in `~/.config/opencode/instagram/` (`voice.md`, `swipe.md`, `log.md`, `plan.md`); blank template in `templates/voice.md`.
 
@@ -155,10 +158,19 @@ cd opencode-setup
 `install.sh` backs up anything it replaces (`.bak-<timestamp>`), copies the
 configs/agents/commands/plugin, rewrites the two absolute paths
 (`cli.json` plugin path, `opencode.jsonc` mcp-video command) for the current
-`$HOME`, symlinks all 64 skills into `~/.config/opencode/skills/`, copies
+`$HOME`, symlinks all 67 skills into `~/.config/opencode/skills/`, copies
 `shared/ki-stack/` to `~/.local/share/ki-stack/skills/ki-stack/`, and seeds
 `~/.config/opencode/instagram/voice.md` from `templates/voice.md` if it does
 not exist.
+
+Office/PDF skills (`docx`, `xlsx`, `pptx`, `pdf`) also need runtime tools that
+are not packed in git: Python `openpyxl`, `python-docx`, `python-pptx`,
+`pypdf`, `pdfplumber`, `reportlab`, `pandas`, `pypdfium2`, `defusedxml`; plus
+LibreOffice (`soffice`) and `pandoc`. In a project that creates decks/docs run
+`npm install docx pptxgenjs` (add `react-icons react react-dom sharp` for icons
+in slides). Poppler is not installed: `thumbnail.py` and
+`convert_pdf_to_images.py` fall back to pypdfium2; `pdftotext`, `qpdf` and
+`tesseract` from the PDF skill are optional.
 
 Then, once per machine:
 
@@ -199,7 +211,7 @@ Start OpenCode; it installs the three external plugins itself on first start.
 config/     OpenCode configs + service.example.json + agents/ + commands/
 plugins/    local todo-progress plugin + notes on external plugins
 shared/     Ki-Stack shared bin/, references/, templates/, examples/, ETHOS.md
-skills/     64 skills as plain directories
+skills/     67 skills as plain directories
 templates/  voice.md — blank Instagram voice profile
 docs/       UPSTREAM.md — third-party sources, pinned commits, omitted files
 install.sh  restore script for a new machine

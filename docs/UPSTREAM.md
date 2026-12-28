@@ -1,6 +1,6 @@
 # Upstream sources and omitted files
 
-All 64 skills are packed under `skills/` as plain directories. Dependencies
+All 67 skills are packed under `skills/` as plain directories. Dependencies
 (`node_modules`, `__pycache__`, `.git`) and the large binary media of two
 third-party video skills are omitted to keep the repo small. Nothing that was
 omitted is needed to read or edit a skill; the two video skills need their
@@ -21,6 +21,7 @@ it directly.
 | `manim-video` | `https://github.com/ApliroAI/manim-video-lab.git` | `6219393` (6 Jul 2026) | Complete skill, minus `.git` | — |
 | `bom`, `datasheets`, `digikey`, `element14`, `emc`, `jlcpcb`, `kicad`, `lcsc`, `mouser`, `pcbway`, `spice` (11) | `https://github.com/aklofas/kicad-happy.git` | `6b9767e` (15 Nov 2026) | `skills/` subset only (each skill self-contained, scripts included) | Rest of the repo (docs, installers, other agent manifests). Restore: `git clone https://github.com/aklofas/kicad-happy.git`. |
 | `ki-stack-file-surgery`, `ki-stack-footprints`, `ki-stack-live`, `ki-stack-orient`, `ki-stack-pcb`, `ki-stack-render`, `ki-stack-schematic`, `ki-stack-symbols`, `ki-stack-verify` (9) | `https://github.com/Milind220/Ki-Stack.git` | `d5f5d01` (23 May 2026) | 9 skill directories + shared `bin/`, `references/`, `templates/`, `examples/`, `ETHOS.md` under `shared/ki-stack/` | `install.sh` copies `shared/ki-stack/` to `~/.local/share/ki-stack/skills/ki-stack/` (the location the skills expect as `$KI_STACK_DIR`). |
+| `docx`, `xlsx`, `pptx`, `pdf` (4) | `https://github.com/anthropics/skills.git` | `719bc4d` (22 Dec 2026) | Complete skill dirs — `SKILL.md`, `LICENSE.txt` (Apache-2.0), `scripts/` (`office/` helpers, validators, XSD schemas, `recalc.py`, `slide_text.py`, `thumbnail.py`, `add_slide.py`, `clean.py`, `apply_theme.js`, `merge_runs.py`, `comment.py`, `accept_changes.py`, PDF form scripts), `pdf/REFERENCE.md` + `FORMS.md` | Local edits (28 Dec 2026): `pptx/scripts/thumbnail.py` rasterizes with pypdfium2 when `pdftoppm` is absent; `pdf/scripts/convert_pdf_to_images.py` falls back to pypdfium2 when poppler is absent. Upstream `skills/` has 19 skills; only these 4 are packed. Restore: `git clone https://github.com/anthropics/skills.git`. |
 
 No upstream git remote was recorded for `ai-video-editor`, `graphify`,
 `dev-profile` and the remaining local/`~/.agents/skills` skills; they are
@@ -36,6 +37,20 @@ is already packed above.
 | `coreyhaines31/marketingskills` (53 skills, 4.9 MB, MIT, 69k stars) | CRO / SEO / ads / copywriting; only `social` is Instagram-relevant and overlaps `ig-reel` + `ig-caption`; the AI-phrase ban is already `ig-human` (`slop.json`). |
 | `Remocn/remocn` (91 MB repo; Claude plugin = 5 skills + 2 agents, 132 KB) | Claude-plugin format; real use is `npx shadcn add @remocn/<name>` per component from remocn.dev into a Remotion project (registry 24.7 MB, 3,710 files). Pull later only if a Remotion job needs ready-made scenes. |
 | `anthropics/skills` → `skill-creator` (225 KB) | Its eval loop shells out to `claude -p` (`scripts/run_eval.py:71`) and the `claude` CLI is not installed here; skill-building is covered by `reflect`. |
+
+### Office/PDF candidates skipped (28 Dec 2026)
+
+Official `anthropics/skills` document skills (`docx`, `xlsx`, `pptx`, `pdf`) are
+packed above; the `doc-coauthoring` skill was skipped (a writing workflow, not
+file tooling). MCP alternatives and OS deps evaluated and skipped:
+
+| Candidate | Why not installed |
+|---|---|
+| `microsoft/markitdown` + `markitdown-mcp` (205k stars, MIT, 14 Dec 2026) | Read-only Office/PDF→Markdown converter. The 4 skills already read files (pandoc, openpyxl, `slide_text.py`, pypdf/pdfplumber); pip extras pull Azure/OpenAI/SpeechRecognition deps. Install later if a "dump any file to markdown" one-liner is wanted. |
+| `haris-musa/excel-mcp-server` (4.4k stars, MIT, 27 Dec 2026) | MCP server wrapping openpyxl/pandas; the official `xlsx` skill scripts openpyxl directly with LibreOffice recalc + validation, so no extra long-running server. |
+| `GongRzhe/Office-Word-MCP-Server` (2.1k stars, MIT, last push 31 Dec 2025) | Stale (~1 yr); python-docx MCP is superseded by official `docx` (docx-js, tracked changes, comments, XSD validation). |
+| `GongRzhe/Office-PowerPoint-MCP-Server` (1.8k stars, MIT, last push 31 Dec 2025) | Stale (~1 yr); superseded by official `pptx` (pptxgenjs, theme, validator, thumbnails). |
+| Homebrew `poppler` (`pdftoppm`, `pdftotext`) | On this Intel macOS it needs `cmake` 4.5.2 built from source + 20 missing formulae (gnupg, nss, icu4c@79, harfbuzz, …) — too heavy for 4–5 GB free disk. `pypdfium2` covers PDF→image; `qpdf`/`tesseract` remain optional. |
 
 ## Plugin-provided skills
 
