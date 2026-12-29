@@ -1,6 +1,6 @@
 ---
 name: video-edit
-description: Single entry point for ANY video edit. Cut, trim, assemble, silence/filler removal, vertical reel/short, talking-head edit, captions, music mix, motion graphics, explainer, a hook check, or a shot-by-shot breakdown of a reference video (filmed vs AI vs code, captions, cuts, audio, remake plan). Also routes the Instagram agent pack (write a reel from an idea, caption, swipe file, post-mortem) and C++ 3D code-rendered films (code-to-video-cpp). Use whenever the user asks to edit, cut, trim, fix, assemble or finish a video, make a reel/short from clips, asks which editor to use, or shares a reference video/account and asks how it was made or how to remake it. Routes to the right specialist skill and runs the edit.
+description: Single entry point for ANY video edit. Cut, trim, assemble, silence/filler removal, vertical reel/short, talking-head edit, captions, music mix, motion graphics, 3D camera moves, motion tracking, keyframe animation, explainer, a hook check, or a shot-by-shot breakdown of a reference video (filmed vs AI vs code, captions, cuts, audio, remake plan). Also routes the Instagram agent pack (write a reel from an idea, caption, swipe file, post-mortem) and C++ 3D code-rendered films (code-to-video-cpp). Use whenever the user asks to edit, cut, trim, fix, assemble or finish a video, make a reel/short from clips, asks which editor to use, asks for a 3D camera move, motion track, keyframes or to stabilise / attach text to a moving object, or shares a reference video/account and asks how it was made or how to remake it. Routes to the right specialist skill and runs the edit.
 ---
 
 # Video edit — router + house rules
@@ -43,6 +43,7 @@ Everything else (fps, look, cut density, text) comes from the lane's defaults an
 | No footage at all, prompt-to-video, cloud render + stylised captions | `open-edit` (needs VEED CLI/credits) | `skill: open-edit` |
 | New stickman / faceless explainer / illustrated micro-doc from a topic or script (not an edit of existing footage) | `directing-stickman-videos` (B10 for the narrated illustrated format) | `skill: directing-stickman-videos` |
 | Code-rendered 3D film in C++: "find a 3D style / recipe", "make this in code", Bauhaus / wet-streets look | `code-to-video-cpp` (§11) | `skill: code-to-video-cpp` |
+| 3D camera move, motion tracking, keyframe animation; attach text/logo to a moving screen/floor/wall; stabilise a clip; 2.5D parallax from a still | **Camera / tracking / keyframes** (§12) — `scripts/camkit.py` | this skill §12 (real 3D code film → `code-to-video-cpp` §11; React Three → `remotion-best-practices`) |
 | Write a Reel from an idea: hook options, spoken script, on-screen text, timed beat sheet | `ig-reel` (§10) | `skill: ig-reel` |
 | Caption, first line, hashtags, packaging a finished reel | `ig-caption` (§10) | `skill: ig-caption` |
 | "What's working in my niche", swipe file, "why did this flop", weekly plan, long video → reels | `ig-viral`, `ig-audit`, `ig-plan`, `ig-repurpose` (§10) | `skill: ig-viral` / `ig-audit` / `ig-plan` / `ig-repurpose` |
@@ -253,6 +254,12 @@ loudnorm=I=-16:TP=-1.5:LRA=9,alimiter=limit=0.841:level=false:attack=3:release=6
 - `code-to-video-cpp` (§11): run `scripts/styles.py` from the skill folder; only `113.mp4` and `503.mp4`
   exist in `library/previews/` (other samples are not packed — `extract` builds them). One preview frame
   at study 503 took ~19 s; a full clip is a heavy job.
+- camera / tracking lane (§12): no Blender, DaVinci, After Effects, C4D or Nuke; this ffmpeg has **no
+  `vidstabdetect`/`vidstabtransform`** (only `deshake`, `perspective`, `zoompan`, `rotate`, `remap`);
+  cv2 5.0.0 has LK/Farneback/SIFT/ORB/`estimateAffinePartial2D`/`findHomography`/`solvePnP` but **no
+  CSRT/KCF** (`cv2.legacy` absent); no torch → no Depth Anything / learned depth, so 2.5D layers come
+  from masks. `scripts/camkit.py` is the offline kit; `@remotion/three` is npm-per-project like the
+  rest of Remotion.
 
 ## 9. rea-video — break down a reference video
 
@@ -373,4 +380,76 @@ bash run.sh                                             # full clip
   Tool) — not available on this machine: do the §6 visual QC yourself and state the review was not run.
 - `rea-video` (§9) reports "code render" shots; this is the skill that produces one. Keep the technique,
   never the reference's cast or IP.
+
+## 12. 3D camera moves, motion tracking, keyframes
+
+No Blender / DaVinci / After Effects / C4D / Nuke here, and this ffmpeg has **no
+`vidstabdetect`/`vidstabtransform`** (only `deshake`, `perspective`, `zoompan`, `rotate`, `remap`).
+Offline kit: `scripts/camkit.py` (numpy + cv2 5.0.0 + scipy, japedit venv) for keyframes, 2.5D camera
+warps and planar tracking; `code-to-video-cpp` §11 for real 3D geometry; Remotion/Three for React 3D.
+
+| Need | Do this |
+|---|---|
+| Keyframe a scalar or tuple (scale, x, y, rot, fov) | `ck.kf(t, [(t0, v0), (t1, v1), …], ease)` — sorted keys, holds at both ends, same ease per segment. Easings match `ek.ease_*` (`ease_io`, `ease_out`, `ease_in`, `ease_out_back`) plus `ease_linear`; `t = frame / fps`. |
+| 2.5D camera move on a still / page / distant background | `ck.rot_h(yaw, pitch, roll, zoom, w, h, f)` → 3×3 pure-rotation homography, or `ck.cam_warp(img, yaw=…, pitch=…, roll=…, zoom=…)`. Verified signs: `+yaw` pans camera left (content slides right), `+pitch` tilts down (content up), `+roll` turns content clockwise, `zoom>1` pushes in about centre; `f` defaults to width (≈53° HFOV). |
+| Attach text / logo / UI to a moving plane (screen, floor, wall, page) | `tr = ck.RefTracker(gray_ref, kind="sift")` built once on the reference frame; `H = tr.track(gray_cur)` → `ck.overlay_warp(frame, overlay_rgba, H)`. `kind="lk"` when only translation/rotation/scale move (faster, sub-pixel). |
+| Stabilise a shaky clip | same `RefTracker(kind="lk")` per frame → smooth the trajectory with `scipy.signal.savgol_filter(traj, 9, 2)` → warp each frame by the inverse of the smoothed path. |
+| Parallax from a single photo (no depth model here) | cut 2–3 layers with masks (or from a page layout), drive each by `drive × factor`: far 0.35× + blur 5 px + desat 0.7 + haze, mid 0.7× sharp (the reading layer), near 1.4× + blur 7 px, plus a 0× type layer; ≤4 layers, ≥2× between layers, give the drive an end point (shotcraft `depth-layer-moves`). |
+| Real 3D scene / code-rendered film | `code-to-video-cpp` §11: `struct Camera { look(p, aim, fov, roll); focal = 0.5·w/tan(fov/2) }` in `library/source/*/studio.h`; 630 recipes. |
+| 3D React / Three.js in Remotion | `remotion-best-practices` → `remotion-markup/3d.md` + `timing.md`: `@remotion/three` `<ThreeCanvas width height>`, R3F `useThree(s => s.camera)` + `camera.position.set(…)` + `camera.lookAt(…)`; drive with `interpolate(frame, [0, 1.5*fps], [0, 1], {easing: Easing.bezier(0.62, 0, 0.16, 1), extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})`. npm packages per project — one heavy job. |
+| Ready-made 3D / camera shot cards | `video-shotcraft/references/shots/camera/` (10 cards: `crash-zoom-punch`, `depth-layer-moves`, `basic-3d-scene` = camera at pose⁻¹, `space-camera-moves`, `overhead-camera-moves`, `terminal-3d`, …); needs its npm packages per project. |
+
+### Keyframe timing (30 fps starting values)
+
+| Move | Frames | Ease |
+|---|---|---|
+| Title / headline in | 12–18 | steep ease-out |
+| Lower third / label in | 9–12 | ease-out |
+| Exit | 6–9 | ease-in (leave faster than you arrive) |
+| Emphasis pop | 10–14 | `ease_out_back` (~110 %, settle) |
+| Camera-style move on text | 20–40 | steep ease-in-out, same curve every move |
+| Anticipation before a big move | 3–6 back | ease-in-out |
+| Stagger between elements | 2–4 offset | same ease for all (lockstep reads mechanical) |
+| Hold before exit | ≥1 s (read time × 2) | — |
+| Word-by-word type | 6–10 per word | ease-out, lands on the spoken word |
+
+One ease per move (arrive ease-out, leave ease-in, camera travel ease-in-out), overshoot one hero element
+only, hold on the last key. Remotion `Easing.spring` for organic pops; clamp both ends of `interpolate`.
+
+### Tracking — measured on synthetic clips (cv2 5.0.0, 960×720 / 1280×720)
+
+- Track against the **reference frame**, not frame-to-frame. LK similarity (`kind="lk"`,
+  Good-Features + forward-backward < 0.5 px + RANSAC): 30-frame pan+zoom → 0.01–0.02 px error, scale
+  exact. SIFT homography (`kind="sift"`): handheld page (14° yaw, 7° pitch, 1° roll, +5 % zoom over 30 f)
+  → ≤0.4 px corner error, 200–420 inliers. Detailed text/edges track far better than soft blobs.
+- Accuracy falls with inliers (≈100 → ~2 px at 24°; ≈70 → ~6 px at 32°). Re-anchor every ~8 frames on
+  big moves (new `RefTracker` on the current frame, `H = H_step @ H_acc`). `track()` returns `None`
+  below 12 inliers (and, for SIFT, when inliers < 0.35 of ratio-test matches) — treat as lost:
+  re-anchor, and still eyeball 2–3 composited frames.
+- `overlay_warp` alpha-composites an RGBA layer authored in reference pixels; tested glue error 0.14 px.
+- Not available: CSRT/KCF trackers (`cv2.legacy` absent); torch → no learned depth/segmentation
+  (Depth Anything 3 needs torch + GPU — skipped); `planar-track` (Dec 2026, MIT, numpy+cv2) not
+  installed — camkit covers the same ground (FB check, RANSAC homography, guards).
+
+```python
+import sys; sys.path.insert(0, "/Users/tarakesh/.agents/skills/video-edit/scripts")
+import camkit as ck
+# 2.5D push + pan on a still, 30 fps
+u = f / 30
+frame = ck.cam_warp(still, yaw=ck.kf(u, [(0, -4), (1.5, 0)]),
+                    zoom=ck.kf(u, [(0, 1.0), (0.6, 1.10), (1.5, 1.18)], ck.ease_out))
+# track a screen/floor and glue a label onto it
+tr = ck.RefTracker(cv2.cvtColor(ref, cv2.COLOR_BGR2GRAY), kind="sift")
+H = tr.track(cv2.cvtColor(cur, cv2.COLOR_BGR2GRAY))
+if H is not None:
+    cur = ck.overlay_warp(cur, label_rgba, H)   # label_rgba authored in ref pixels
+```
+
+Camera vocabulary (reels): push-in / pull-out, orbit/arc, truck, crane, tilt reveal, crash zoom
+(6–11 f ease-in, then rebound or hit-shake — shotcraft `crash-zoom-punch`). Beat-locked accents stay
+`vel.FX` punches/shakes/flashes; handheld wobble `ek.shake(t, amp, freq, seed)`.
+
+Researched 29 Dec 2026: planar-track (github.com/Cray5TP/planar-track), Depth Anything 3 (ByteDance,
+Nov 2025), ShortsBlink Three.js-in-Remotion camera rig (Dec 2026), claude-cuts easing-and-timing
+recipes (30 fps table), plus local shotcraft / remotion / code-to-video-cpp docs.
 

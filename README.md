@@ -102,7 +102,7 @@ its full instructions.
 - `reel-hook-rate` — score a reel's first 3 seconds (0–10) with frame evidence and trend checks.
 - `remotion-best-practices` — official Remotion router (v4.0.551): create, markup, captions, maps, Elements, rendering, Studio, upgrade; nested reference docs. From `remotion-dev/skills`.
 - `serial-and-usb-recon` — passively capture USB enumeration/boot logs; redact before commit.
-- `video-edit` — single entry point routing any video edit to the right specialist skill.
+- `video-edit` — single entry point routing any video edit to the right specialist skill; §12 covers 3D camera moves, motion tracking and keyframes (`scripts/camkit.py`).
 - `video-shotcraft` — Remotion product videos from web pages: shot cards, Ink Press, beat sync, SFX.
 - `whisper-cut` — Whisper word timings + silencedetect cut lists, ffmpeg/Remotion render.
 - `xlsx` — Excel workbooks (`.xlsx`/`.xlsm`/`.csv`): openpyxl formulas/formatting/charts, LibreOffice recalculation, validation. From `anthropics/skills` (Apache-2.0).
