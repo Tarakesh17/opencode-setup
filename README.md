@@ -11,7 +11,7 @@ outside git (see [Secrets](#secrets-not-in-this-repo)).
 | Area | Path | Count |
 |---|---|---|
 | Config | `config/opencode.jsonc`, `config/oh-my-opencode-slim.jsonc`, `config/cli.json`, `config/package.json` | 5 files |
-| MCP servers | `config/opencode.jsonc` (+ plugin-bundled ones) | 8 |
+| MCP servers | `config/opencode.jsonc` (+ plugin-bundled ones) | 10 |
 | Plugins | `plugins/` + `config/opencode.jsonc` | 4 (1 local, 3 external) |
 | Agents | `config/agents/` | 3 |
 | Commands | `config/commands/` | 5 |
@@ -20,8 +20,10 @@ outside git (see [Secrets](#secrets-not-in-this-repo)).
 
 ## MCP servers
 
-Status from `opencode mcp list` on 23 Dec 2026: 7 connected, 1 needs auth
-(`vercel`).
+Status from `opencode mcp list` on 29 Dec 2026: 7 connected, 3 need auth
+(`composio`, `pollinations`, `vercel`). `composio` connects after
+`opencode mcp auth composio`; `pollinations` once `POLLINATIONS_API_KEY` is
+exported.
 
 | Server | Type | Configured in | Notes |
 |---|---|---|---|
@@ -29,14 +31,17 @@ Status from `opencode mcp list` on 23 Dec 2026: 7 connected, 1 needs auth
 | `mcp-video` | local | `config/opencode.jsonc` | `~/.local/bin/mcp-video`, timeout 120 s. Install once: `uv tool install mcp-video --with "cryptography<49"` (1.6.21+ requires `cryptography>=50`). |
 | `ffmpeg` | local | `config/opencode.jsonc` | `npx -y mcp-ffmpeg` (needs Node). |
 | `hf-image` | remote | `config/opencode.jsonc` → `mcp.servers.hf-image` | `https://huggingface.co/mcp`. OAuth: `opencode mcp auth hf-image`. Free ZeroGPU quota: 5 GPU-min/day. Exposes `gr1_z_image_turbo_generate` (Z-Image-Turbo, Apache-2.0) and `dynamic_space` (Qwen-Image, edits, Wan 2.2 video). |
+| `composio` | remote | `config/opencode.jsonc` → `mcp.servers.composio` | `https://connect.composio.dev/mcp`. App connectors (GitHub, Gmail, Notion, …): OAuth with `opencode mcp auth composio`, then connect only the apps actually needed inside Composio. |
+| `pollinations` | remote | `config/opencode.jsonc` → `mcp.servers.pollinations` | `https://gen.pollinations.ai/mcp/pollinations`, header `Authorization: Bearer {env:POLLINATIONS_API_KEY}`. Get a key at enter.pollinations.ai, set a low budget cap, export `POLLINATIONS_API_KEY`. Do not run `polli harness opencode on` — it changes the default model to `pollinations/openai/gpt-6-sol`. |
 | `context7` | remote | bundled by `oh-my-opencode-slim` | Library documentation lookup. |
 | `gh_grep` | remote | bundled by `oh-my-opencode-slim` | GitHub code search. |
 | `vercel` | remote | bundled by `github:vercel/vercel-plugin` | Needs `opencode mcp auth vercel`. |
 | `playwright` | runtime | OpenCode built-in | Browser automation; writes `.playwright-mcp/` in the working directory. |
 
-`hf-image` is stored under the nested `mcp.servers` key because OpenCode v2.6.4
-`opencode mcp add --global --url` writes it there; the other entries use the
-legacy flat `mcp.<name>` shape. Both work together.
+`hf-image`, `composio` and `pollinations` are stored under the nested
+`mcp.servers` key because OpenCode v2.6.4 `opencode mcp add --global --url`
+writes them there; the other entries use the legacy flat `mcp.<name>` shape.
+Both work together.
 
 ## Plugins
 
@@ -177,8 +182,10 @@ Then, once per machine:
 ```bash
 uv tool install mcp-video --with "cryptography<49"
 opencode mcp auth hf-image
+opencode mcp auth composio
 opencode mcp auth vercel
-opencode mcp list          # expect: connected for all but maybe mcp-cut/vercel
+export POLLINATIONS_API_KEY=...   # from enter.pollinations.ai (low budget cap); add to ~/.zshrc
+opencode mcp list                 # expect: connected for all but maybe composio/mcp-cut/pollinations/vercel
 ```
 
 Start OpenCode; it installs the three external plugins itself on first start.
@@ -188,8 +195,10 @@ Start OpenCode; it installs the three external plugins itself on first start.
 ## What is not in this repo
 
 - **Secrets:** live OAuth state (`~/.local/share/opencode/mcp-auth.json`),
-  the Hugging Face token (`~/.cache/huggingface/token`) and the OpenCode
-  service password (`~/.config/opencode/service.json` → placeholder in
+  the Hugging Face token (`~/.cache/huggingface/token`), the Pollinations key
+  (`POLLINATIONS_API_KEY` env var; only the `{env:…}` placeholder is in the
+  config) and the OpenCode service password
+  (`~/.config/opencode/service.json` → placeholder in
   `config/service.example.json`). Re-auth with `opencode mcp auth <name>`.
 - **Dependencies / OS noise:** `node_modules/`, `__pycache__/`, `.git/`,
   `.DS_Store`, old `*.bak-*` configs and `backup-*.tar.gz`.

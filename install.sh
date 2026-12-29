@@ -108,15 +108,19 @@ cat <<EOF
 
   2. Authenticate remote MCP servers:
        opencode mcp auth hf-image     # Hugging Face OAuth -> Z-Image + dynamic_space (Wan 2.2, Qwen-Image)
+       opencode mcp auth composio     # Composio app connectors (connect only the apps you need)
        opencode mcp auth vercel       # vercel-plugin MCP
+       export POLLINATIONS_API_KEY=...  # enter.pollinations.ai (low budget cap); add to ~/.zshrc
+       # do NOT run "polli harness opencode on": it changes the default model
      mcp-cut expects a local Kinocut cutter service on http://127.0.0.1:5656/mcp
      (remove that entry from $CONFIG_DIR/opencode.jsonc if you do not run it).
 
   3. Start OpenCode and check:
-       opencode mcp list              # context7, ffmpeg, gh_grep, hf-image, mcp-cut,
-                                      # mcp-video, playwright, vercel
+       opencode mcp list              # composio, context7, ffmpeg, gh_grep, hf-image, mcp-cut,
+                                      # mcp-video, playwright, pollinations, vercel
      Tokens and OAuth state live outside this repo (default: no secrets committed):
-       ~/.local/share/opencode/mcp-auth.json, ~/.cache/huggingface/token
+       ~/.local/share/opencode/mcp-auth.json, ~/.cache/huggingface/token,
+       $POLLINATIONS_API_KEY
 
   4. Heavy media for the two video skills is not packed; see docs/UPSTREAM.md.
 EOF

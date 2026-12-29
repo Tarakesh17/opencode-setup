@@ -33,6 +33,18 @@
       "hf-image": {
         "type": "remote",
         "url": "https://huggingface.co/mcp"
+      },
+      "composio": {
+        "type": "remote",
+        "url": "https://connect.composio.dev/mcp"
+      },
+      "pollinations": {
+        // OAuth-free: needs POLLINATIONS_API_KEY in the environment (get a key at enter.pollinations.ai, set a low budget cap)
+        "type": "remote",
+        "url": "https://gen.pollinations.ai/mcp/pollinations",
+        "headers": {
+          "Authorization": "Bearer {env:POLLINATIONS_API_KEY}"
+        }
       }
     }
   }
