@@ -103,7 +103,7 @@ Build order (see `11 Diwali/edit/` for a complete worked example):
 Sources: 4K/HLG iPhone clips are slow (~0.4 fps) — bake tone map + grade to a `.cube` and pass
 `Clip(size=(1920,1080), lut=...)`, or `size=` to downscale before the grade.
 
-### Reel hook rules (evidence-backed, apply to every reel)
+### Reel rules (evidence-backed, apply to every reel)
 
 1. Ship as a **collab** with ≥1 member account from the moment of posting — never solo.
 2. Hook = text or a face in frame 1. Never a still, windshield, black frame, or logo alone.
@@ -114,6 +114,21 @@ Sources: 4K/HLG iPhone clips are slow (~0.4 fps) — bake tone map + grade to a 
    ≥2x, shares 1–5% of viewers, 3 s hold. Build the loop (last frame flows into frame 0), put the
    payoff at ~70–80% so a rewatch is cheap, and add one "send this to…" line (caption + end card).
 7. Read stats at **24 h**: 3 s hold, shares, saves. Likes are not the score.
+8. **Skip rate is the reach test, not likes.** Skip rate = the share of initial views that skipped in
+   the first 3 s (Reels insights since Aug 2025, replacing view rate; creator tests in 2026 rank it
+   above likes for reach). Content worth staying for lowers it; 2026 benchmarks: ≤45% healthy,
+   >50–60% rework the opening. Likes are approval only.
+9. **Reels only for video — no feed posts.** Every video ships as a Reel.
+10. **Trial Reels are a test lane, not a posting lane.** A trial shows only to non-followers and gets
+    a few hundred views; don't leave finished reels there. Test the hook/format, read stats after
+    24 h, then share the winner with followers or post it as a normal Reel. Needs a public profile and
+    either a professional account with ≥200 followers or a personal account with ≥1,000 — check the
+    toggle in-app before promising it.
+11. **Cadence: 7–12 reels a week** (the creator settles on 10–12) — volume feeds the test loop.
+
+Rules 8–11: @by_suthan `DhhHy90tURJ` (29 Dec 2026), 27.8 s Tamil voice-over on one static card
+(471 "DON'T DO THIS" vs 248K "DO THIS"), 507 likes / 26 comments. Evidence for 1–7 is in the channel
+audit (`channels/CHANNELS.md`: the distribution gate, 28 Nov).
 
 Write the first line with `ig-reel` (`hookscore.py` ranks candidates, `beats.py` times the script) and the
 caption with `ig-caption` (`caption.py` lints it). Those are text heuristics; the hook score that counts
